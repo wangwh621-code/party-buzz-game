@@ -1,0 +1,9 @@
+# 依赖
+node_modules/
+
+# 运行日志
+*.log
+*.err
+
+# 隧道二进制（体积较大，按使用说明里的链接自行下载）
+cloudflared.exe

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>抢糖大作战</title>
+<style>
+:root{--ink:#43264A;--plum:#5A3560;--pink:#FF5C8A;--orange:#FF9E5E;--yellow:#FFC94D;--mint:#4ECDC4;--lav:#9B7EDE;--sky:#6EC6FF;--line:rgba(67,38,74,.14)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{color:var(--ink);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;user-select:none;
+background:
+ radial-gradient(420px 320px at 12% 0%,#FFE3EE 0%,transparent 60%),
+ radial-gradient(420px 320px at 92% 8%,#E2F6F1 0%,transparent 60%),
+ radial-gradient(500px 380px at 50% 100%,#FFF1D6 0%,transparent 62%),
+ #FFF8F3}
+.page{height:100%;display:flex;flex-direction:column}
+
+/* ===== 加入 ===== */
+.join{flex:1;display:flex;flex-direction:column;padding:26px 22px;gap:18px;overflow:auto}
+.logo{font-size:32px;font-weight:900;letter-spacing:1px}
+.logo span{background:linear-gradient(90deg,var(--pink),var(--orange),var(--yellow));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--plum);opacity:.7;font-size:14px}
+.inp{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:16px;font-size:18px;color:var(--ink);outline:none;box-shadow:0 8px 24px rgba(155,126,222,.12)}
+.inp::placeholder{color:rgba(67,38,74,.35)}
+.inp:focus{border-color:var(--pink)}
+.lbl{font-size:12px;letter-spacing:3px;color:var(--plum);opacity:.7}
+.avgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.av{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:26px;border-radius:16px;border:1.5px solid var(--line);background:#fff;transition:.15s}
+.av.sel{background:linear-gradient(135deg,#FFD6E7,#FFB3CB);border-color:var(--pink);transform:scale(1.08);box-shadow:0 6px 18px rgba(255,92,138,.35)}
+.go{margin-top:auto;width:100%;border:0;border-radius:20px;padding:18px;font-size:19px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--pink),var(--orange));box-shadow:0 16px 36px rgba(255,92,138,.35);letter-spacing:2px}
+.go:active{transform:scale(.98)}
+
+/* ===== 游戏 ===== */
+.game{flex:1;display:none;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.topbar .me{font-size:28px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:16px;box-shadow:0 6px 16px rgba(155,126,222,.18)}
+.topbar .nm{font-weight:800;font-size:16px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .sc{background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;color:var(--pink);box-shadow:0 6px 16px rgba(155,126,222,.15)}
+.banner{padding:10px 16px;text-align:center;font-size:15px;color:var(--plum);min-height:44px;display:flex;align-items:center;justify-content:center}
+.banner b{color:var(--pink)}
+
+.grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:10px;padding:8px 12px 20px}
+.tile{position:relative;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden;transition:transform .12s,box-shadow .2s,filter .2s;box-shadow:0 10px 22px rgba(67,38,74,.16)}
+.tile::before{content:"";position:absolute;left:12%;top:6%;width:36%;height:22%;border-radius:50%;background:rgba(255,255,255,.45);filter:blur(2px)}
+.tile .em{font-size:clamp(30px,9vw,44px);line-height:1}
+.tile .nm2{font-size:11px;font-weight:700;color:var(--ink)}
+.tile.armed{box-shadow:0 12px 26px rgba(255,92,138,.3)}
+.tile.armed .em{animation:float 2.6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
+.tile.locked{filter:saturate(.55) opacity(.6)}
+.tile:active{transform:scale(.93)}
+.tile.flash{outline:3px solid #fff;box-shadow:0 0 0 4px var(--yellow),0 12px 26px rgba(255,201,77,.5)}
+.ripple{position:absolute;width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.75);transform:scale(0);animation:rip .5s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(22);opacity:0}}
+.tile.swap{animation:swap .18s ease}
+@keyframes swap{0%{transform:scale(.85) rotate(-6deg)}100%{transform:scale(1) rotate(0)}}
+
+/* 遮罩 */
+.ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:20;background:rgba(255,248,243,.86);backdrop-filter:blur(10px);text-align:center;padding:24px}
+.ov.show{display:flex}
+.ov .em2{font-size:84px;line-height:1}
+.ov .t2{font-size:28px;font-weight:900;color:var(--ink)}
+.ov .s2{font-size:15px;color:var(--plum);opacity:.75}
+.cd2{font-size:120px;font-weight:900;background:linear-gradient(135deg,var(--pink),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent;animation:cdp .8s ease-out}
+@keyframes cdp{from{transform:scale(1.7);opacity:.3}to{transform:scale(1);opacity:1}}
+.ov.win{background:radial-gradient(circle at 50% 40%,rgba(255,201,77,.35),rgba(255,248,243,.94) 70%)}
+.toast{position:fixed;left:50%;top:16%;transform:translate(-50%,-10px);background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 18px;font-size:15px;font-weight:700;z-index:30;opacity:0;transition:.2s;pointer-events:none;box-shadow:0 12px 30px rgba(67,38,74,.2)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.shake{animation:shk .4s}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="join" id="join">
+    <div class="logo">抢糖<span>大作战</span></div>
+    <div class="sub">主持人报出目标食物，GO 后糖果会洗牌换位，第一个点中的人赢</div>
+    <input class="inp" id="name" maxlength="12" placeholder="输入你的昵称（最多12字）">
+    <div class="lbl">选一个头像</div>
+    <div class="avgrid" id="avgrid"></div>
+    <button class="go" id="go">进入抢答</button>
+  </div>
+
+  <div class="game" id="game">
+    <div class="topbar">
+      <div class="me" id="meAv">🙂</div>
+      <div class="nm" id="meNm">玩家</div>
+      <div class="sc" id="meSc">0 分</div>
+    </div>
+    <div class="banner" id="banner">等待主持人开抢…</div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<div class="ov" id="ov"><div id="ovIn"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let pid = localStorage.getItem('buzz_pid') || '';
+let me = null;
+let foods = [], avatars = [], avatar = '';
+let S = {players:[], phase:'idle', target:null, left:0, winner:null, results:[], wrong:[], order:[]};
+let lastPhase = 'idle', tapping = false, scrambling = false;
+let order = [], tileEls = {};
+
+const CANDY = [
+  ['#FFD6E7','#FF8FB8'],['#FFF3B0','#FFC94D'],['#C8F7E8','#4ECDC4'],['#E6D9FF','#9B7EDE'],
+  ['#CDEFFF','#6EC6FF'],['#FFE0D1','#FF9E5E'],['#FDE2FF','#E384FF'],['#D8F3DC','#76C893'],
+  ['#FFD9C7','#FF7E67'],['#E0FBFC','#3D9970'],['#FFF0F5','#FF6FA5'],['#F1E0FF','#8E7CC3'],
+  ['#FFF8D6','#F4B942'],['#DDF3FF','#4EA8DE'],['#FFE4EC','#F15BB5'],['#E9F5DB','#80B918'],
+];
+function shuffleArr(a){ const r=[...a]; for(let i=r.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [r[i],r[j]]=[r[j],r[i]]; } return r; }
+
+(async function boot(){
+  const cfg = await (await fetch('/api/config')).json();
+  foods = cfg.foods; avatars = cfg.avatars;
+  const g = $('avgrid');
+  avatars.forEach(a=>{
+    const d = document.createElement('div'); d.className='av'; d.textContent=a;
+    d.onclick = ()=>{ avatar=a; [...g.children].forEach(c=>c.classList.remove('sel')); d.classList.add('sel'); };
+    g.appendChild(d);
+  });
+  avatar = avatars[Math.floor(Math.random()*avatars.length)];
+  [...g.children][avatars.indexOf(avatar)].classList.add('sel');
+
+  buildGrid();
+  if (new URLSearchParams(location.search).get('demo')) {
+    const r = await (await fetch('/api/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'试玩员', avatar:'🐼'})})).json();
+    pid = r.id; me = { id:r.id, name:r.name, avatar:r.avatar, score:0 };
+    localStorage.setItem('buzz_pid', pid); localStorage.setItem('buzz_me', JSON.stringify(me));
+    enterGame(); connect(); return;
+  }
+  if (pid){ const saved = localStorage.getItem('buzz_me'); if (saved){ try{ me = JSON.parse(saved); enterGame(); }catch(e){} } }
+  connect();
+})();
+
+$('go').onclick = async () => {
+  const name = $('name').value.trim();
+  if (!name){ $('name').classList.add('shake'); setTimeout(()=>$('name').classList.remove('shake'),420); $('name').focus(); return; }
+  const r = await (await fetch('/api/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name, avatar})})).json();
+  pid = r.id; me = { id:r.id, name:r.name, avatar:r.avatar, score:0 };
+  localStorage.setItem('buzz_pid', pid); localStorage.setItem('buzz_me', JSON.stringify(me));
+  enterGame();
+};
+function enterGame(){
+  $('join').style.display='none';
+  $('game').style.display='flex';
+  $('meAv').textContent = me.avatar; $('meNm').textContent = me.name;
+}
+
+function buildGrid(){
+  const g = $('grid');
+  order = foods.map(f=>f.id);
+  foods.forEach((f,i)=>{
+    const t = document.createElement('div');
+    t.className='tile locked'; t.dataset.id = f.id;
+    const [c1,c2] = CANDY[i%CANDY.length];
+    t.style.background = `linear-gradient(150deg,${c1},${c2})`;
+    t.innerHTML = '<div class="em">'+f.emoji+'</div><div class="nm2">'+f.name+'</div>';
+    t.addEventListener('touchstart', ev=>{ if (ev.touches.length>1) return; tap(t, f.id); }, {passive:true});
+    t.addEventListener('click', ev=>{ if (ev.pointerType==='touch') return; tap(t, f.id); });
+    g.appendChild(t); tileEls[f.id]=t;
+  });
+}
+function place(){
+  const g = $('grid');
+  order.forEach(id=>{ const t=tileEls[id]; if(t) g.appendChild(t); });
+}
+
+async function tap(tile, foodId){
+  if (scrambling || S.phase !== 'running') return;
+  if (tapping && tile.dataset.last===S.n) return;
+  tile.dataset.last = S.n;
+  if (navigator.vibrate) navigator.vibrate(15);
+  ripple(tile);
+  try{
+    const r = await (await fetch('/api/tap',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pid, food:foodId})})).json();
+    if (r.ok){ tile.classList.add('flash'); if(r.first){ navigator.vibrate && navigator.vibrate([20,40,60]); } }
+    else if (r.reason === 'wrong'){
+      tile.classList.add('shake'); setTimeout(()=>tile.classList.remove('shake'),420);
+      toast('抢错了 🙈 不是这个'); navigator.vibrate && navigator.vibrate(80);
+    }
+  }catch(e){}
+}
+function ripple(t){
+  const r = document.createElement('span'); r.className='ripple';
+  r.style.left='50%'; r.style.top='50%'; t.appendChild(r); setTimeout(()=>r.remove(), 520);
+}
+let toastTimer=null;
+function toast(msg){
+  const el=$('toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),1400);
+}
+
+function showOverlay(html, cls){
+  const ov=$('ov'); $('ovIn').innerHTML=html;
+  ov.className='ov show'+(cls?' '+cls:'');
+}
+function hideOverlay(){ $('ov').className='ov'; $('ovIn').innerHTML=''; }
+
+function scramble(){
+  scrambling = true; tapping = false;
+  showOverlay('<div class="em2">🍬</div><div class="t2">洗牌中…</div><div class="s2">盯住目标食物，别跟丢</div>');
+  let sw = 0;
+  const iv = setInterval(()=>{
+    const a = Math.floor(Math.random()*order.length), b = Math.floor(Math.random()*order.length);
+    [order[a],order[b]]=[order[b],order[a]]; place();
+    Object.values(tileEls).forEach(t=>{t.classList.remove('swap'); void t.offsetWidth; t.classList.add('swap');});
+    sw++;
+    if(sw>=4){ clearInterval(iv); finishScramble(); }
+  },170);
+}
+function finishScramble(){
+  order = (S.order && S.order.length) ? [...S.order] : shuffleArr(order);
+  place(); scrambling = false; hideOverlay();
+}
+
+function render(){
+  if (!me) { hideOverlay(); return; }
+  const mine = S.players.find(p=>p.id===pid);
+  if (mine){ me.score = mine.score; $('meSc').textContent = mine.score + ' 分'; }
+
+  const armed = S.phase === 'running' && !scrambling;
+  Object.values(tileEls).forEach(t=>{
+    t.classList.toggle('locked', !armed);
+    t.classList.toggle('armed', armed);
+  });
+
+  const banner = $('banner');
+  if (S.phase==='idle') banner.innerHTML='等待主持人开抢…';
+  else if (S.phase==='preparing') banner.innerHTML='注意看主持人报的目标食物';
+  else if (S.phase==='count') banner.innerHTML='准备！';
+  else if (S.phase==='running') banner.innerHTML='目标：<b>'+S.target.emoji+' '+S.target.name+'</b> —— 快戳！';
+  else banner.innerHTML='本轮结束';
+
+  // 进入 running：先洗牌
+  if (S.phase==='running' && lastPhase!=='running') scramble();
+
+  if (S.phase==='idle'){ hideOverlay(); lastPhase=S.phase; return; }
+  if (S.phase==='preparing'){ showOverlay('<div class="em2">👀</div><div class="t2">准备</div><div class="s2">主持人马上公布目标食物</div>'); lastPhase=S.phase; return; }
+  if (S.phase==='count'){
+    showOverlay('<div class="cd2">'+(S.left>0?S.left:'GO')+'</div><div class="s2">目标：'+S.target.emoji+' '+S.target.name+'</div>');
+    lastPhase=S.phase; return;
+  }
+  if (S.phase==='running'){
+    if (!scrambling){
+      if (S.winner && S.winner.pid === pid){
+        showOverlay('<div class="em2">🏆</div><div class="t2">你最快！</div><div class="s2">'+(S.winner.t/1000).toFixed(3)+' 秒点中'+S.target.name+' · +3 分</div>','win');
+      } else if (S.winner){
+        showOverlay('<div class="em2">'+S.winner.avatar+'</div><div class="t2">'+esc(S.winner.name)+' 抢先了</div><div class="s2">下一轮再来 · '+(S.winner.t/1000).toFixed(3)+' 秒</div>');
+      } else {
+        hideOverlay();
+        if (S.wrong.includes(pid)) toast('这轮你已经抢错了 🙈');
+      }
+    }
+    lastPhase=S.phase; return;
+  }
+  if (S.phase==='result'){
+    const rank = S.results.length ? (S.results.slice().sort((a,b)=>a.t-b.t).findIndex(r=>r.pid===pid)+1) : 0;
+    if (S.winner && S.winner.pid===pid){
+      showOverlay('<div class="em2">🏆</div><div class="t2">本局第一</div><div class="s2">'+(S.winner.t/1000).toFixed(3)+' 秒 · +3 分</div>','win');
+    } else if (rank){
+      showOverlay('<div class="em2">🥈</div><div class="t2">第 '+rank+' 名</div><div class="s2">'+esc(S.winner.name)+' 抢到了，差距一点点</div>');
+    } else {
+      showOverlay('<div class="em2">'+(S.target?S.target.emoji:'🍽')+'</div><div class="t2">'+esc(S.winner?S.winner.name:'本轮')+' 拿下</div><div class="s2">等主持人开下一轮</div>');
+    }
+  }
+  lastPhase = S.phase;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function connect(){
+  const url=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws';
+  let poll=null, tries=0;
+  function applyState(next){ S=next; render(); }
+  function startPoll(){
+    if(poll) return;
+    poll=setInterval(async()=>{ try{ applyState(await (await fetch('/api/state')).json()); }catch(e){} },500);
+  }
+  function open(){
+    let ws;
+    try{ ws=new WebSocket(url); }catch(e){ startPoll(); return; }
+    ws.onopen=()=>{ tries=0; if(poll){clearInterval(poll);poll=null;} try{ ws.send(JSON.stringify({type:'hello', pid:pid})); }catch(e){} };
+    ws.onmessage=e=>{ try{ const m=JSON.parse(e.data); if(m.type==='state') applyState(m.payload); }catch(err){} };
+    ws.onclose=()=>{ tries++; if(tries<4) setTimeout(open,1200); else startPoll(); };
+    ws.onerror=()=>{};
+  }
+  open();
+}
+</script>
+</body>
+</html>

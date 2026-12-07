@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>抢糖大作战 · 主持大屏</title>
+<style>
+:root{--ink:#43264A;--plum:#5A3560;--pink:#FF5C8A;--orange:#FF9E5E;--yellow:#FFC94D;--mint:#4ECDC4;--lav:#9B7EDE;--sky:#6EC6FF;--line:rgba(67,38,74,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);
+background:
+ radial-gradient(700px 500px at 8% -10%,#FFE3EE 0%,transparent 60%),
+ radial-gradient(700px 500px at 95% 0%,#E2F6F1 0%,transparent 58%),
+ radial-gradient(800px 600px at 50% 110%,#FFF1D6 0%,transparent 60%),
+ #FFF8F3;overflow:hidden}
+.wrap{height:100vh;display:grid;grid-template-columns:320px 1fr 300px;gap:18px;padding:22px}
+.side{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:26px;padding:18px;display:flex;flex-direction:column;min-height:0;backdrop-filter:blur(14px);box-shadow:0 14px 36px rgba(155,126,222,.12)}
+.side h3{font-size:13px;letter-spacing:3px;color:var(--plum);opacity:.75;font-weight:700;margin-bottom:12px}
+.qrbox{background:#fff;border-radius:18px;padding:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(67,38,74,.12)}
+.qrbox img{width:100%;display:block}
+.tip{font-size:13px;color:var(--plum);opacity:.8;text-align:center;margin-top:10px;line-height:1.5}
+.tip b{color:var(--ink)}
+.plist{display:flex;flex-wrap:wrap;gap:8px;overflow:auto;margin-top:14px;align-content:flex-start}
+.pchip{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 6px;font-size:13px;font-weight:600;animation:pop .28s ease}
+.pchip i{font-style:normal;font-size:18px}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:30px;border:1px solid var(--line);background:rgba(255,255,255,.6);overflow:hidden;box-shadow:0 14px 36px rgba(155,126,222,.12)}
+.big{font-size:clamp(90px,15vw,210px);line-height:1;filter:drop-shadow(0 18px 40px rgba(255,92,138,.3));animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(-8px) rotate(-3deg)}50%{transform:translateY(8px) rotate(3deg)}}
+.head{font-size:clamp(18px,2vw,26px);color:var(--plum);opacity:.75;letter-spacing:2px;margin-bottom:14px}
+.announce{font-size:clamp(24px,3.4vw,44px);font-weight:900;margin-top:18px;text-align:center;letter-spacing:1px}
+.announce em{font-style:normal;color:var(--pink)}
+.cd{font-size:clamp(80px,13vw,170px);font-weight:900;background:linear-gradient(135deg,var(--pink),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent;animation:cdp .9s ease-out}
+@keyframes cdp{from{transform:scale(1.6);opacity:.3}to{transform:scale(1);opacity:1}}
+.wincard{display:flex;flex-direction:column;align-items:center;gap:8px;animation:pop .5s cubic-bezier(.2,1.4,.4,1);padding:30px 56px;border-radius:30px;background:linear-gradient(150deg,#FFD6E7,#FFB3CB);border:1px solid rgba(255,92,138,.4);box-shadow:0 24px 70px rgba(255,92,138,.35),inset 0 0 60px rgba(255,255,255,.25)}
+.winav{font-size:clamp(64px,9vw,120px);line-height:1;filter:drop-shadow(0 0 30px rgba(255,255,255,.7))}
+.winname{font-size:clamp(28px,4vw,48px);font-weight:900;color:#fff;text-shadow:0 4px 18px rgba(160,40,90,.45);word-break:break-word;text-align:center;max-width:100%}
+.wintime{font-size:clamp(18px,2.2vw,26px);color:#fff;font-weight:700;letter-spacing:2px;opacity:.95}
+.crown{font-size:38px;animation:bob 2s ease-in-out infinite}
+.feed{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:92%}
+.fe{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 8px;font-size:15px;font-weight:600;animation:pop .3s ease;box-shadow:0 8px 20px rgba(67,38,74,.1)}
+.fe i{font-style:normal;font-size:20px}
+.fe s{text-decoration:none;color:var(--pink);font-weight:800}
+.lbrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(67,38,74,.08);font-size:15px;font-weight:600}
+.lbrow .rk{width:22px;text-align:center;color:var(--plum);opacity:.7;font-weight:800}
+.lbrow .av{font-size:20px}
+.lbrow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbrow .sc{color:var(--pink);font-weight:800}
+.ctrl{position:absolute;top:14px;right:14px;display:flex;gap:8px;z-index:5}
+.btn{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:9px 14px;font-size:13px;font-weight:700}
+.btn:hover{background:#FFF0F5}
+.btn.hot{background:linear-gradient(135deg,var(--pink),var(--orange));border:0;color:#fff;font-weight:800;padding:11px 22px;font-size:15px;box-shadow:0 12px 28px rgba(255,92,138,.35)}
+.foodbar{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;overflow:auto}
+.fb{cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 9px;font-size:22px;line-height:1;transition:.15s}
+.fb:hover{transform:translateY(-3px);background:#FFF0F5;border-color:var(--pink)}
+.fb small{display:block;font-size:10px;color:var(--plum);opacity:.75;margin-top:3px;text-align:center}
+.fb.on{background:linear-gradient(135deg,#FFD6E7,#FFB3CB);border-color:var(--pink)}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cf{position:absolute;top:-40px;font-size:22px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
+.idle{display:flex;flex-direction:column;align-items:center;gap:10px}
+.idle .t{font-size:clamp(30px,4vw,52px);font-weight:900;background:linear-gradient(90deg,var(--pink),var(--orange),var(--yellow));-webkit-background-clip:text;background-clip:text;color:transparent}
+.idle .s{color:var(--plum);opacity:.75;font-size:16px;letter-spacing:2px}
+.stagecol{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:0 30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="side">
+    <h3>扫码加入</h3>
+    <div class="qrbox"><img id="qr" alt="qr"></div>
+    <div class="tip">手机扫码进入抢答页<br>当前在线 <b id="cnt">0</b> 人</div>
+    <h3 style="margin-top:18px">已进场</h3>
+    <div class="plist" id="plist"></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="ctrl">
+      <button class="btn" id="fs">全屏</button>
+    </div>
+    <div id="stageInner" class="idle">
+      <div class="t">抢糖大作战</div>
+      <div class="s">等人扫码进场 → 点右下角食物开抢</div>
+    </div>
+    <div class="feed" id="feed"></div>
+    <div class="confetti" id="cf"></div>
+  </div>
+
+  <div class="side">
+    <h3>积分榜</h3>
+    <div id="lb" style="flex:1;overflow:auto"></div>
+    <h3 style="margin-top:16px">选一个食物开抢</h3>
+    <div class="foodbar" id="foodbar"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn hot" id="random" style="flex:1">随机开一轮</button>
+      <button class="btn" id="clear">清空</button>
+    </div>
+  </div>
+</div>
+<script>
+let S = {players:[], phase:'idle', target:null, left:0, winner:null, results:[], wrong:[], order:[]};
+let foods = [];
+
+function el(t,c){const d=document.createElement(t);if(c)d.className=c;return d}
+
+async function boot(){
+  const cfg = await (await fetch('/api/config')).json();
+  foods = cfg.foods;
+  document.getElementById('qr').src = '/api/qr?t=' + Date.now();
+  const bar = document.getElementById('foodbar');
+  foods.forEach(f=>{
+    const b = el('button','fb');
+    b.innerHTML = f.emoji + '<small>' + f.name + '</small>';
+    b.onclick = ()=> start(f.id);
+    b.dataset.id = f.id;
+    bar.appendChild(b);
+  });
+}
+function start(target){ fetch('/api/host/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target})}); }
+
+document.getElementById('random').onclick = ()=> start(null);
+document.getElementById('clear').onclick = ()=>{ if(confirm('清空本轮记录和所有玩家积分？')) fetch('/api/host/clear',{method:'POST'}); };
+document.getElementById('fs').onclick = ()=>{
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+  else document.exitFullscreen();
+};
+
+function renderPlayers(){
+  const box = document.getElementById('plist');
+  const ids = S.players.map(p=>p.id).join(',');
+  if (box.dataset.ids === ids) return;
+  box.dataset.ids = ids;
+  box.innerHTML = '';
+  S.players.forEach(p=>{
+    const c = el('div','pchip'); c.innerHTML = '<i>'+p.avatar+'</i>'+p.name;
+    box.appendChild(c);
+  });
+  document.getElementById('cnt').textContent = S.players.length;
+}
+function renderLeaderboard(){
+  const lb = document.getElementById('lb');
+  const arr = [...S.players].sort((a,b)=>b.score-a.score).slice(0,10);
+  lb.innerHTML = '';
+  arr.forEach((p,i)=>{
+    const r = el('div','lbrow');
+    r.innerHTML = '<div class="rk">'+(i+1)+'</div><div class="av">'+p.avatar+'</div><div class="nm">'+esc(p.name)+'</div><div class="sc">'+p.score+'</div>';
+    lb.appendChild(r);
+  });
+  if(!arr.length) lb.innerHTML = '<div style="color:rgba(67,38,74,.4);font-size:14px">还没人进场</div>';
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function renderStage(){
+  const inner = document.getElementById('stageInner');
+  const phase = S.phase;
+  document.querySelectorAll('.fb').forEach(b=>b.classList.toggle('on', S.target && b.dataset.id===S.target.id));
+
+  if (phase==='idle'){
+    inner.className='idle';
+    inner.innerHTML = '<div class="t">抢糖大作战</div><div class="s">扫码进场 · 主持人点右下角的食物开抢</div>';
+    document.getElementById('feed').innerHTML='';
+    return;
+  }
+  if (phase==='preparing' || phase==='count'){
+    inner.className='stagecol';
+    const cd = phase==='count' ? (S.left>0?S.left:'GO') : '';
+    inner.innerHTML = '<div class="head">准备好 —— 目标食物</div>'+
+      '<div class="big">'+S.target.emoji+'</div>'+
+      (cd!=='' ? '<div class="cd">'+cd+'</div>' : '<div class="announce">第一个点到「<em>'+S.target.name+'</em>」的人获胜</div>');
+    document.getElementById('feed').innerHTML='';
+    return;
+  }
+  if (phase==='running' || phase==='result'){
+    const w = S.winner;
+    if (w){
+      inner.className='stagecol';
+      inner.innerHTML = '<div class="wincard"><div class="crown">👑</div>'+
+        '<div class="winav">'+w.avatar+'</div>'+
+        '<div class="winname">'+esc(w.name)+'</div>'+
+        '<div class="wintime">抢到「'+S.target.name+'」 · '+(w.t/1000).toFixed(3)+' 秒</div></div>';
+    } else {
+      inner.className='stagecol';
+      inner.innerHTML = '<div class="head">现在开抢！</div><div class="big">'+S.target.emoji+'</div>'+
+        '<div class="announce">第一个点到「<em>'+S.target.name+'</em>」的人获胜</div>';
+    }
+    const feed = document.getElementById('feed');
+    const sorted = [...S.results].sort((a,b)=>a.t-b.t);
+    feed.innerHTML = '';
+    sorted.slice(0,6).forEach((r,i)=>{
+      const f = el('div','fe');
+      f.innerHTML = '<i>'+r.avatar+'</i>'+esc(r.name)+' <s>'+(r.t/1000).toFixed(3)+'s</s>';
+      feed.appendChild(f);
+    });
+    return;
+  }
+}
+
+function confetti(){
+  const box = document.getElementById('cf');
+  const ems = ['🎉','✨','🥳','🎊','⭐','🍬','🫧'];
+  for (let i=0;i<46;i++){
+    const s = document.createElement('div');
+    s.className='cf';
+    s.textContent = ems[Math.floor(Math.random()*ems.length)];
+    s.style.left = Math.random()*100+'%';
+    s.style.animationDuration = (1.6+Math.random()*1.8)+'s';
+    s.style.animationDelay = (Math.random()*0.5)+'s';
+    s.style.fontSize = (14+Math.random()*22)+'px';
+    box.appendChild(s);
+    setTimeout(()=>s.remove(), 4200);
+  }
+}
+
+let lastWinKey='';
+function apply(){
+  renderPlayers(); renderLeaderboard(); renderStage();
+  const wkey = S.winner ? S.winner.pid + ':' + S.n : '';
+  if (wkey && wkey !== lastWinKey){ lastWinKey = wkey; confetti(); }
+}
+
+function connect(){
+  const url = (location.protocol==='https:'?'wss://':'ws://') + location.host + '/ws';
+  let poll=null, tries=0;
+  function startPoll(){
+    if (poll) return;
+    poll = setInterval(async()=>{ try{ S = await (await fetch('/api/state')).json(); apply(); }catch(e){} }, 500);
+  }
+  function open(){
+    let ws;
+    try { ws = new WebSocket(url); } catch(e){ startPoll(); return; }
+    ws.onopen = ()=>{ tries = 0; if (poll){ clearInterval(poll); poll = null; } };
+    ws.onmessage = e=>{ try{ const m=JSON.parse(e.data); if(m.type==='state'){ S=m.payload; apply(); } }catch(err){} };
+    ws.onclose = ()=>{ tries++; if (tries<4) setTimeout(open,1200); else startPoll(); };
+    ws.onerror = ()=>{};
+  }
+  open();
+}
+
+boot(); connect();
+</script>
+</body>
+</html>

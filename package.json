@@ -1,0 +1,13 @@
+{
+  "name": "candy-buzz",
+  "version": "1.0.0",
+  "description": "抢糖大作战 —— 聚会反应抢答网页游戏",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.0"
+  }
+}
